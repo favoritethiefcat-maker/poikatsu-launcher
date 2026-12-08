@@ -318,7 +318,7 @@ function row(l,i,arr){
       <button class="lock" data-lock="${l.id}" aria-label="${lk?"鍵を外す":"鍵をかける"}">${lk?"🔒":"🔓"}</button>
     </span>
     ${isX?(l.quote?`<div class="quote"><em>「引用コピー」でコピーされる文章</em>${esc(l.quote)}</div>`:`<div class="quote none">引用文は未登録です（「編集」から追加できます）</div>`):""}
-    ${loaded?`<span class="edit">${i>1?`<button class="icon" data-top="${l.id}">⇈一番上へ</button>`:""}${i>0?`<button class="icon" data-up="${l.id}">↑上へ</button>`:""}${arr&&i<arr.length-1?`<button class="icon" data-down="${l.id}">↓下へ</button>`:""}<button class="icon" data-edit="${l.id}">編集</button><button class="icon" data-del="${l.id}">削除</button></span>`:""}
+    ${loaded?`<span class="edit">${i>1?`<button class="icon" data-top="${l.id}">⇈一番上へ</button>`:""}${i>0?`<button class="icon" data-up="${l.id}">↑上へ</button>`:""}${arr&&i<arr.length-1?`<button class="icon" data-down="${l.id}">↓下へ</button>`:""}${arr&&i<arr.length-1?`<button class="icon" data-bottom="${l.id}">⇊一番下へ</button>`:""}<button class="icon" data-edit="${l.id}">編集</button><button class="icon" data-del="${l.id}">削除</button></span>`:""}
     ${l.jans&&openJan.has(l.id)?janPanel(l):""}
   </li>`}
 function render(){
@@ -349,6 +349,8 @@ document.addEventListener("click",async e=>{
     store.saveMany([Object.assign({},c,{order:a===b?a+d:a}),Object.assign({},p,{order:a===b?a:b})]).catch(()=>{});return}
   if(t.dataset.top){const c=links.find(l=>l.id===t.dataset.top);const rows=inCat(c.cat);const min=Math.min(...rows.map(r=>r.order||0));
     store.save(Object.assign({},c,{order:min-1})).catch(()=>{});return}
+  if(t.dataset.bottom){const c=links.find(l=>l.id===t.dataset.bottom);const rows=inCat(c.cat);const max=Math.max(...rows.map(r=>r.order||0));
+    store.save(Object.assign({},c,{order:max+1})).catch(()=>{});return}
   if(t.dataset.ctop){const c=t.dataset.ctop;const a=[c].concat(CATS.filter(x=>x!==c));CATS=a;render();
     try{CATS=await gs("setCatOrder",a);render()}catch(err){notice("並び順を保存できませんでした："+((err&&err.message)||err))}return}
   if(t.dataset.cup||t.dataset.cdown){const c=t.dataset.cup||t.dataset.cdown,d=t.dataset.cup?-1:1;const used=CATS.filter(x=>inCat(x).length);const j=used.indexOf(c)+d;if(j<0||j>=used.length)return;
